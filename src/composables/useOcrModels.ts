@@ -7,6 +7,8 @@ import type { OcrInstallProgress, OcrInstallStatus, OcrMode } from "../types";
 export const OCR_MODELS = [
   { mode: "fast", name: "PP-OCRv6 Tiny", totalBytes: 6_932_119 },
   { mode: "best", name: "PP-OCRv6 Small", totalBytes: 31_824_456 },
+  { mode: "ultra", name: "PP-OCRv6 Medium", totalBytes: 139_409_917 },
+  { mode: "server", name: "PP-OCRv5 Server", totalBytes: 179_546_678 },
 ] as const;
 
 export function formatOcrBytes(bytes: number) {
@@ -18,7 +20,12 @@ type Failure = Operation & { detail: string };
 
 export function useOcrModels() {
   const store = useIpasteStore();
-  const statuses = ref<Record<OcrMode, OcrInstallStatus | null>>({ fast: null, best: null });
+  const statuses = ref<Record<OcrMode, OcrInstallStatus | null>>({
+    fast: null,
+    best: null,
+    ultra: null,
+    server: null,
+  });
   const loading = ref(true);
   const removing = ref(false);
   const operation = ref<Operation | null>(null);
@@ -34,7 +41,13 @@ export function useOcrModels() {
 
   const busy = computed(() => loading.value || removing.value || operation.value !== null);
   const hasModels = computed(() => Object.values(statuses.value).some((status) => status?.hasResources || (status?.downloadedBytes ?? 0) > 0));
-  const installDir = computed(() => statuses.value.fast?.installDir || statuses.value.best?.installDir || "");
+  const installDir = computed(() =>
+    statuses.value.fast?.installDir
+    || statuses.value.best?.installDir
+    || statuses.value.ultra?.installDir
+    || statuses.value.server?.installDir
+    || "",
+  );
   const percent = computed(() => {
     if (!progress.value?.totalBytes) return 0;
     return Math.min(100, Math.floor(progress.value.downloadedBytes / progress.value.totalBytes * 100));
@@ -53,11 +66,13 @@ export function useOcrModels() {
   }
 
   async function refresh() {
-    const [fast, best] = await Promise.all([
+    const [fast, best, ultra, server] = await Promise.all([
       ipasteApi.ocrInstallStatus("fast"),
       ipasteApi.ocrInstallStatus("best"),
+      ipasteApi.ocrInstallStatus("ultra"),
+      ipasteApi.ocrInstallStatus("server"),
     ]);
-    statuses.value = { fast, best };
+    statuses.value = { fast, best, ultra, server };
   }
 
   async function load() {

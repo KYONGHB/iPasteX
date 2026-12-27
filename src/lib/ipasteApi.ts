@@ -23,6 +23,7 @@ import type {
   MfaAccountInput,
   OcrMode,
   OcrInstallStatus,
+  OcrTranslationResult,
   SettingsTarget,
   StarPromptState,
   StorageCleanupTarget,
@@ -609,7 +610,13 @@ export const ipasteApi = {
   ocrInstallStatus(mode?: OcrMode) {
     const fallbackMode = mode ?? fallbackOcrInstallStatus.mode;
     const installed = mockInstalledOcrModes.has(fallbackMode);
-    const totalBytes = fallbackMode === "best" ? 31_824_456 : 6_932_119;
+    const totalBytes = fallbackMode === "server"
+      ? 179_546_678
+      : fallbackMode === "ultra"
+        ? 139_409_917
+        : fallbackMode === "best"
+          ? 31_824_456
+          : 6_932_119;
     return call<OcrInstallStatus>("get_ocr_install_status", mode ? { mode } : undefined, {
       ...fallbackOcrInstallStatus,
       mode: fallbackMode,
@@ -624,12 +631,18 @@ export const ipasteApi = {
       mockInstalledOcrModes.add(mode);
       if (activate) mockSnapshot.settings.ocrMode = mode;
     }
-    const totalBytes = mode === "best" ? 31_824_456 : 6_932_119;
+    const totalBytes = mode === "server"
+      ? 179_546_678
+      : mode === "ultra"
+        ? 139_409_917
+        : mode === "best"
+          ? 31_824_456
+          : 6_932_119;
     return call<OcrInstallStatus>("install_ocr_assets", { mode, activate }, {
       ...fallbackOcrInstallStatus,
       installed: true,
       hasResources: true,
-      engineVersion: "PP-OCRv6",
+      engineVersion: mode === "server" ? "PP-OCRv5" : "PP-OCRv6",
       mode,
       downloadedBytes: totalBytes,
       totalBytes,
@@ -645,6 +658,14 @@ export const ipasteApi = {
       engine: "mock",
       language: "zh-Hans+en",
       words: [],
+    });
+  },
+  translateOcrText(text: string, targetLang = "auto") {
+    return call<OcrTranslationResult>("translate_ocr_text", { text, targetLang }, {
+      translatedText: text,
+      sourceLang: "auto",
+      targetLang,
+      provider: "mock",
     });
   },
   readClipImageDataUrl(imagePath: string) {

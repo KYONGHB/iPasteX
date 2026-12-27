@@ -8,6 +8,7 @@ import {
   CornerDownLeft,
   Copy,
   Image as ImageIcon,
+  Languages,
   LoaderCircle,
   Maximize2,
   Pin,
@@ -30,7 +31,7 @@ import { getOcrErrorMessage, getOcrModelIssue, type OcrModelIssue } from "../lib
 import { t } from "../i18n";
 import { clipViewerStorageKey, ipasteApi } from "../lib/ipasteApi";
 import { clipMetricText, formatTime, textStats, typeLabel } from "../lib/format";
-import type { ClipUpdatedEvent, ClipViewerPayload, ImageOcrResult, ImageOcrWord } from "../types";
+import type { ClipUpdatedEvent, ClipViewerPayload, ImageOcrResult, ImageOcrWord, OcrTranslationResult } from "../types";
 
 type OcrSourceWord = ImageOcrWord & {
   sourceIndex: number;
@@ -87,6 +88,12 @@ const isRecognizingImage = ref(false);
 const imageOcrResult = ref<ImageOcrResult | null>(null);
 const imageOcrError = ref<string | null>(null);
 const imageOcrIssue = ref<OcrModelIssue | null>(null);
+const ocrTranslateTargetLang = ref<string>("auto");
+const isTranslatingOcr = ref(false);
+const ocrTranslation = ref<OcrTranslationResult | null>(null);
+const ocrTranslatedText = ref("");
+const ocrTranslateError = ref<string | null>(null);
+let ocrTranslateSeq = 0;
 const imageOcrSelection = ref<OcrSelectionRange | null>(null);
 const isImageOcrPanelCollapsed = ref(false);
 const showClosePrompt = ref(false);
@@ -1024,6 +1031,11 @@ function resetImageViewState() {
   imageOcrResult.value = null;
   imageOcrError.value = null;
   imageOcrIssue.value = null;
+  ocrTranslateSeq += 1;
+  isTranslatingOcr.value = false;
+  ocrTranslation.value = null;
+  ocrTranslatedText.value = "";
+  ocrTranslateError.value = null;
   isImageOcrPanelCollapsed.value = false;
   clearImageTextSelection();
   endImageDrag();
@@ -1050,6 +1062,31 @@ async function recognizeImageText() {
 async function pasteImageOcrText() {
   const text = imageOcrText.value;
   if (!text.trim()) return;
+  await ipasteApi.copyClip("text", text);
+}
+
+async function translateViewerOcrText() {
+  const source = imageOcrText.value.trim();
+  if (!source || isTranslatingOcr.value) return;
+  const seq = ++ocrTranslateSeq;
+  isTranslatingOcr.value = true;
+  ocrTranslateError.value = null;
+  try {
+    const res = await ipasteApi.translateOcrText(source, ocrTranslateTargetLang.value);
+    if (seq !== ocrTranslateSeq) return;
+    ocrTranslation.value = res;
+    ocrTranslatedText.value = res.translatedText;
+  } catch (err) {
+    if (seq !== ocrTranslateSeq) return;
+    ocrTranslateError.value = err instanceof Error ? err.message : String(err);
+  } finally {
+    if (seq === ocrTranslateSeq) isTranslatingOcr.value = false;
+  }
+}
+
+async function copyViewerTranslatedText() {
+  const text = ocrTranslatedText.value.trim();
+  if (!text) return;
   await ipasteApi.copyClip("text", text);
 }
 
@@ -1454,6 +1491,51 @@ function clamp(value: number, min: number, max: number) {
                 @focus="clearImageTextSelection"
                 @pointerdown="clearImageTextSelection"
               />
+
+              <div v-if="imageOcrResult?.text" class="mt-2 flex min-h-0 flex-col gap-1.5 border-t border-slate-200/80 pt-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select
+                    v-model="ocrTranslateTargetLang"
+                    class="h-7 rounded-md border border-slate-200 bg-white px-1.5 text-xs text-slate-700 outline-none"
+                    :disabled="isTranslatingOcr"
+                    @change="ocrTranslation && translateViewerOcrText()"
+                  >
+                    <option value="auto">自动互译 (中↔英)</option>
+                    <option value="zh-CN">简体中文</option>
+                    <option value="en">English</option>
+                    <option value="ja">日本語</option>
+                    <option value="ko">한국어</option>
+                    <option value="zh-TW">繁體中文</option>
+                  </select>
+                  <button
+                    type="button"
+                    class="viewer-paste-button"
+                    :disabled="isTranslatingOcr"
+                    @click="translateViewerOcrText"
+                  >
+                    <LoaderCircle v-if="isTranslatingOcr" class="size-3.5 animate-spin" />
+                    <Languages v-else class="size-3.5" />
+                    <span>{{ isTranslatingOcr ? "翻译中…" : "翻译" }}</span>
+                  </button>
+                  <button
+                    v-if="ocrTranslatedText.trim()"
+                    type="button"
+                    class="viewer-paste-button ml-auto"
+                    @click="copyViewerTranslatedText"
+                  >
+                    <Copy class="size-3.5" />
+                    <span>复制译文</span>
+                  </button>
+                </div>
+                <p v-if="ocrTranslateError" class="viewer-image-ocr-error">{{ ocrTranslateError }}</p>
+                <textarea
+                  v-else-if="ocrTranslatedText || ocrTranslation"
+                  v-model="ocrTranslatedText"
+                  class="viewer-image-ocr-text subtle-scrollbar min-h-[110px]"
+                  spellcheck="false"
+                  placeholder="译文"
+                />
+              </div>
             </div>
           </aside>
         </div>

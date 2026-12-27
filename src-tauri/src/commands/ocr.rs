@@ -2,7 +2,7 @@
 use crate::ocr::{emit_ocr_install_progress, macos_ocr_install_status, recognize_image_text_macos};
 use crate::{
     models::AppSettings,
-    ocr::{ImageOcrError, ImageOcrResult, OcrInstallStatus},
+    ocr::{translate_text, ImageOcrError, ImageOcrResult, OcrInstallStatus, OcrTranslationResult},
     settings::emit_settings_changed,
     AppState,
 };
@@ -142,4 +142,14 @@ pub(crate) async fn recognize_image_text(
         let _ = image_path;
         Err("当前平台暂不支持图片 OCR".to_string().into())
     }
+}
+
+#[tauri::command]
+pub(crate) async fn translate_ocr_text(
+    text: String,
+    target_lang: Option<String>,
+) -> Result<OcrTranslationResult, String> {
+    tokio::task::spawn_blocking(move || translate_text(text, target_lang))
+        .await
+        .map_err(|error| error.to_string())?
 }

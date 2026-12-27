@@ -126,8 +126,9 @@ pub(super) fn ocr_install_status_for_manifest(
     let mut has_model_resources = false;
 
     for file in &manifest.engine.files {
-        // The classifier is shared; its presence does not mean this model was downloaded.
-        if file.role != "classification" {
+        // Classifiers and dictionaries can be shared across model tiers; only unique
+        // detection/recognition weights indicate that this specific model was downloaded.
+        if matches!(file.role.as_str(), "detection" | "recognition") {
             let path = install_dir.join(&file.name);
             has_model_resources |= path.is_file() || path.with_extension("download").is_file();
         }

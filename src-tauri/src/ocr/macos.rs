@@ -14,8 +14,9 @@ use objc2_foundation::{NSArray, NSData, NSError, NSRange, NSString, NSURL};
 use std::path::PathBuf;
 
 const MACOS_OCR_ENGINE_ID: &str = "apple-vision";
-const MACOS_OCR_LANGUAGE: &str = "zh-Hans+en";
+const MACOS_OCR_LANGUAGE: &str = "multilingual";
 const MACOS_OCR_RECOGNITION_LEVEL_ACCURATE: isize = 0;
+const MACOS_OCR_REVISION_3: usize = 3;
 
 pub(crate) fn macos_ocr_install_status() -> Result<OcrInstallStatus, String> {
     Ok(OcrInstallStatus {
@@ -190,17 +191,49 @@ fn recognize_image_text_macos_inner(
 
 fn configure_macos_text_request(request: &AnyObject) {
     unsafe {
+        if let Some(request_class) = AnyClass::get(c"VNRecognizeTextRequest") {
+            let supports_revisions: Bool =
+                msg_send![request_class, respondsToSelector: sel!(supportedRevisions)];
+            if supports_revisions.as_bool() {
+                let revisions: Option<Retained<AnyObject>> =
+                    msg_send![request_class, supportedRevisions];
+                if let Some(revisions) = revisions {
+                    let has_rev3: Bool =
+                        msg_send![&*revisions, containsIndex: MACOS_OCR_REVISION_3];
+                    if has_rev3.as_bool() {
+                        let _: () = msg_send![request, setRevision: MACOS_OCR_REVISION_3];
+                    }
+                }
+            }
+        }
         let _: () = msg_send![
             request,
             setRecognitionLevel: MACOS_OCR_RECOGNITION_LEVEL_ACCURATE
         ];
         let _: () = msg_send![request, setUsesLanguageCorrection: Bool::YES];
+        let supports_min_height: Bool =
+            msg_send![request, respondsToSelector: sel!(setMinimumTextHeight:)];
+        if supports_min_height.as_bool() {
+            let _: () = msg_send![request, setMinimumTextHeight: 0.0_f32];
+        }
         let supports_languages: Bool =
             msg_send![request, respondsToSelector: sel!(setRecognitionLanguages:)];
         if supports_languages.as_bool() {
-            let zh = NSString::from_str("zh-Hans");
-            let en = NSString::from_str("en-US");
-            let languages = NSArray::from_slice(&[&*zh, &*en]);
+            let codes = [
+                NSString::from_str("zh-Hans"),
+                NSString::from_str("zh-Hant"),
+                NSString::from_str("en-US"),
+                NSString::from_str("ja-JP"),
+                NSString::from_str("ko-KR"),
+                NSString::from_str("fr-FR"),
+                NSString::from_str("de-DE"),
+                NSString::from_str("es-ES"),
+                NSString::from_str("pt-BR"),
+                NSString::from_str("it-IT"),
+                NSString::from_str("ru-RU"),
+            ];
+            let refs: Vec<&NSString> = codes.iter().map(|s| &**s).collect();
+            let languages = NSArray::from_slice(&refs);
             let _: () = msg_send![request, setRecognitionLanguages: &*languages];
         }
         let supports_language_detection: Bool =

@@ -65,8 +65,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         .build(app.handle(), &settings.language)?;
     if app_shortcuts::initialize(app.handle()) {
         app_shortcuts::open_shortcut_settings(app.handle());
-    } else {
-        show_main_window(app.handle(), MainWindowActivation::Activate)?;
+    } else if let Err(error) = show_main_window(app.handle(), MainWindowActivation::Activate) {
+        eprintln!("Deferred initial main window display: {error}");
     }
     #[cfg(windows)]
     capture::host::prewarm(app.handle().clone());
@@ -210,6 +210,7 @@ pub fn run() {
             commands::ocr::install_ocr_assets,
             commands::ocr::remove_ocr_assets,
             commands::ocr::recognize_image_text,
+            commands::ocr::translate_ocr_text,
             commands::media::read_clip_image_data_url,
             cloud::get_cloud_categories,
             cloud::sync_cloud_now,

@@ -781,7 +781,7 @@ export const useIpasteStore = defineStore("ipaste", () => {
   }
 
   function cleanOcrMode(mode: unknown): OcrMode {
-    return mode === "best" ? "best" : DEFAULT_OCR_MODE;
+    return mode === "best" || mode === "ultra" || mode === "server" ? mode : DEFAULT_OCR_MODE;
   }
 
   function selectCategory(id: string) {

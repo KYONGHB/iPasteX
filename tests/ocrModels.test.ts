@@ -5,7 +5,7 @@ import { useOcrModels } from "../src/composables/useOcrModels";
 
 // The runner replaces only desktop I/O; Vue's state and lifecycle run unchanged.
 const state = globalThis.__ocrTest;
-const total = { fast: 6_932_119, best: 31_824_456 };
+const total = { fast: 6_932_119, best: 31_824_456, ultra: 139_409_917, server: 179_546_678 };
 const renderer = createRenderer({
   createComment: () => ({}), createText: () => ({}), createElement: () => ({}),
   insert() {}, remove() {}, setText() {}, setElementText() {}, patchProp() {},

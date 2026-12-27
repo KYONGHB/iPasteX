@@ -110,7 +110,7 @@ pub(crate) fn clean_panel_layout(layout: String) -> Result<String, String> {
 
 pub(crate) fn clean_ocr_mode(mode: String) -> Result<String, String> {
     let mode = mode.trim();
-    if mode == "fast" || mode == "best" {
+    if matches!(mode, "fast" | "best" | "ultra" | "server") {
         Ok(mode.to_string())
     } else {
         Err("请选择有效的图片 OCR 模式".to_string())

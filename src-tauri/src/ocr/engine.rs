@@ -17,6 +17,8 @@ pub const MODEL_BASE_URL: &str = "https://www.modelscope.cn/models/RapidAI/Rapid
 pub const MODEL_SOURCE_URL: &str = "https://www.modelscope.cn/models/RapidAI/RapidOCR";
 const FAST_TOTAL_BYTES: u64 = 6_932_119;
 const BEST_TOTAL_BYTES: u64 = 31_824_456;
+const ULTRA_TOTAL_BYTES: u64 = 139_409_917;
+const SERVER_TOTAL_BYTES: u64 = 179_546_678;
 
 const MIN_TEXT_SCORE: f32 = 0.65;
 static RUNTIME_INITIALIZATION: OnceLock<Result<(), String>> = OnceLock::new();
@@ -163,6 +165,8 @@ pub fn assets_for_mode(mode: &str) -> Result<Vec<DownloadAsset>, String> {
         })
         .collect::<Result<Vec<_>, String>>()?;
     let expected_total = match mode {
+        "server" => SERVER_TOTAL_BYTES,
+        "ultra" => ULTRA_TOTAL_BYTES,
         "best" => BEST_TOTAL_BYTES,
         _ => FAST_TOTAL_BYTES,
     };
@@ -178,10 +182,11 @@ fn load_engine(mode: &str, model_dir: &Path) -> Result<CachedEngine, String> {
     let mut config = model_set.config(model_dir);
     config.text_score = MIN_TEXT_SCORE;
     config.inference.intra_threads = std::thread::available_parallelism()
-        .map(|threads| threads.get().min(4))
+        .map(|threads| threads.get().min(8))
         .unwrap_or(1);
     config.inference.inter_threads = 1;
     config.inference.parallel_execution = false;
+    config.inference.enable_cpu_mem_arena = true;
 
     let retry_config = config
         .clone()
@@ -368,6 +373,8 @@ fn model_set_for_mode(mode: &str) -> Result<&'static ModelSetSpec, String> {
     let name = match mode {
         "fast" => "ppocrv6-tiny",
         "best" => "ppocrv6-small",
+        "ultra" => "ppocrv6-medium",
+        "server" => "ppocrv5-ch-server",
         _ => return Err("请选择有效的图片 OCR 模式".to_string()),
     };
     model_set_by_name(name).ok_or_else(|| format!("未找到 PaddleOCR 模型配置：{name}"))
@@ -389,8 +396,14 @@ fn asset_size(filename: &str) -> Result<u64, String> {
         "ppocrv6_tiny_dict.txt" => Ok(27_156),
         "PP-OCRv6_det_small.onnx" => Ok(9_929_594),
         "PP-OCRv6_rec_small.onnx" => Ok(21_234_383),
+        "PP-OCRv6_det_medium.onnx" => Ok(62_119_454),
+        "PP-OCRv6_rec_medium.onnx" => Ok(76_629_984),
         "ppocrv6_dict.txt" => Ok(74_947),
         "ch_ppocr_mobile_v2.0_cls_mobile.onnx" => Ok(585_532),
+        "ch_PP-OCRv5_det_server.onnx" => Ok(88_118_768),
+        "ch_PP-OCRv5_rec_server.onnx" => Ok(84_577_022),
+        "ch_PP-LCNet_x1_0_textline_ori_cls_server.onnx" => Ok(6_776_876),
+        "ppocrv5_dict.txt" => Ok(74_012),
         _ => Err(format!("未知的 PaddleOCR 模型文件：{filename}")),
     }
 }
@@ -431,7 +444,7 @@ mod tests {
 
     #[test]
     fn assets_keep_modelscope_paths_relative_to_the_pinned_base() {
-        for mode in ["fast", "best"] {
+        for mode in ["fast", "best", "ultra", "server"] {
             for asset in assets_for_mode(mode).unwrap() {
                 assert!(!asset.path.starts_with("http"));
                 assert!(!asset.path.contains(".."));

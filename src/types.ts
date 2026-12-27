@@ -59,7 +59,7 @@ export type CategoryWithItem = {
 
 export type PanelOpenBehavior = "history" | "last_selected";
 export type PanelLayout = "top" | "side";
-export type OcrMode = "fast" | "best";
+export type OcrMode = "fast" | "best" | "ultra" | "server";
 export type MfaAlgorithm = "SHA1" | "SHA256" | "SHA512";
 
 export type MfaAccount = {
@@ -167,6 +167,13 @@ export type ImageOcrResult = {
   engine: string;
   language: string;
   words: ImageOcrWord[];
+};
+
+export type OcrTranslationResult = {
+  translatedText: string;
+  sourceLang: string;
+  targetLang: string;
+  provider: string;
 };
 
 export type ImageOcrWord = {

@@ -9,10 +9,12 @@ mod installer;
 mod macos;
 #[cfg(target_os = "windows")]
 mod manifest;
+pub(crate) mod translate;
 #[cfg(target_os = "windows")]
 mod windows;
 
 pub(crate) use error::ImageOcrError;
+pub(crate) use translate::{translate_text, OcrTranslationResult};
 #[cfg(target_os = "macos")]
 pub(crate) use macos::{
     macos_ocr_install_status, recognize_image_bytes, recognize_image_text_macos,

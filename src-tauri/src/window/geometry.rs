@@ -120,7 +120,17 @@ pub(crate) fn position_window_near_cursor(
         }
         return Ok(());
     }
-    let cursor = app.cursor_position().map_err(|error| error.to_string())?;
+    let Ok(cursor) = app.cursor_position() else {
+        if let Some(monitor) = window
+            .current_monitor()
+            .ok()
+            .flatten()
+            .or_else(|| window.primary_monitor().ok().flatten())
+        {
+            position_window_centered_on_monitor(window, &monitor, geometry)?;
+        }
+        return Ok(());
+    };
     let cursor_x = cursor.x.round() as i32;
     let cursor_y = cursor.y.round() as i32;
     let monitor = monitor_for_point(window, cursor_x, cursor_y)?;
