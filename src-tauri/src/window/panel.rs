@@ -36,7 +36,7 @@ pub(crate) fn show_main_window(
         window
     } else {
         WebviewWindowBuilder::new(app, MAIN_WINDOW, WebviewUrl::App("index.html".into()))
-            .title("iPaste")
+            .title("iPasteX")
             .inner_size(geometry.width, geometry.height)
             .min_inner_size(geometry.min_width, geometry.min_height)
             .max_inner_size(

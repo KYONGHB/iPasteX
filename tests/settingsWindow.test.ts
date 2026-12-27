@@ -990,10 +990,10 @@ test("cloud setup starts off, verifies the workspace and requires explicit merge
     assert.equal(all(panel, el => el.tag === "input").length, 0);
     assert.ok(!text(panel).includes("settings.tabs.dataManagement"));
     await button(panel, "settings.cloud.guide").props.onClick();
-    assert.deepEqual(state.openedUrls, ["https://github.com/iPaste-app/iPaste/blob/main/docs/sync/README.zh-CN.md"]);
+    assert.deepEqual(state.openedUrls, ["https://github.com/KYONGHB/iPasteX/blob/main/docs/sync/README.zh-CN.md"]);
     state.locale.value = "en-US";
     await button(panel, "settings.cloud.guide").props.onClick();
-    assert.equal(state.openedUrls.at(-1), "https://github.com/iPaste-app/iPaste/blob/main/docs/sync/README.md");
+    assert.equal(state.openedUrls.at(-1), "https://github.com/KYONGHB/iPasteX/blob/main/docs/sync/README.md");
     state.locale.value = "zh-CN";
     await toggle.props.onClick();
     await nextTick();

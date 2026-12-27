@@ -257,6 +257,12 @@ function toggleAppCenter() {
   blurActiveElement();
 }
 
+function startCaptureFromTopBar() {
+  closeFloatingLayers();
+  blurActiveElement();
+  void ipasteApi.startCapture().catch(() => {});
+}
+
 function handlePanelShortcutOpened() {
   closeSearch(false);
   isAppCenterOpen.value = false;
@@ -1534,6 +1540,7 @@ function scrollSelectedClipIntoView() {
         @toggle-settings="store.showSettings"
         @toggle-app-center="toggleAppCenter"
         @toggle-append-copy="store.toggleAppendCopy"
+        @start-capture="startCaptureFromTopBar"
         @open-update="updater.openUpdateDialog"
         @close="hidePanelFromUi"
       />

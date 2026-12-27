@@ -197,7 +197,7 @@ pub(crate) fn launch(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         if let Err(error) = open(app, None, started).await {
             rfd::AsyncMessageDialog::new()
-                .set_title("iPaste")
+                .set_title("iPasteX")
                 .set_description(error)
                 .set_level(rfd::MessageLevel::Error)
                 .show()

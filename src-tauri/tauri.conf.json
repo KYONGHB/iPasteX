@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "iPaste",
-  "version": "0.2.24",
-  "identifier": "com.ipaste.desktop",
+  "productName": "iPasteX",
+  "version": "0.2.25",
+  "identifier": "com.ipastex.desktop",
   "build": {
     "beforeDevCommand": "npm run prepare:onnx-runtime && npm run dev",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "iPaste",
+        "title": "iPasteX",
         "width": 560,
         "height": 620,
         "minWidth": 280,
@@ -55,9 +55,9 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJEOTY4ODNENDVBRTdDQ0EKUldUS2ZLNUZQWWlXdlgxMlBCZnVZSmV1WTYzQVVtMmNVNkNVeWRvZjltMFFxdVhlOGNFWWw1amoK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMzMUEyQkQ0RTE4NEM0RUIKUldUcnhJVGgxQ3NhdzFzZFJHVVQ1V2RwS1Y4cWtVb0tGM2R4N2hKM0R0SGJzT0hnUTVJVWxqMmcK",
       "endpoints": [
-        "https://github.com/iPaste-app/iPaste/releases/latest/download/latest.json"
+        "https://github.com/KYONGHB/iPasteX/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

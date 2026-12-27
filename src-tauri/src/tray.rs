@@ -16,6 +16,7 @@ use tauri::{
 
 pub(crate) struct TrayMenu {
     pub(crate) show: MenuItem<tauri::Wry>,
+    pub(crate) capture: MenuItem<tauri::Wry>,
     pub(crate) append_copy: MenuItem<tauri::Wry>,
     pub(crate) pins: PinTray,
     pause: MenuItem<tauri::Wry>,
@@ -36,8 +37,11 @@ impl TrayMenu {
         };
         let shortcut = (!is_wayland_session() && !settings.shortcut.is_empty())
             .then_some(settings.shortcut.as_str());
+        let capture_shortcut = (!is_wayland_session() && !settings.capture_shortcut.is_empty())
+            .then_some(settings.capture_shortcut.as_str());
         Ok(Self {
             show: item("show", "open_ipaste", shortcut)?,
+            capture: item("capture", "start_capture", capture_shortcut)?,
             append_copy: item("append-copy", "enable_append_copy", None)?,
             pins: PinTray::new(app, &settings.language)?,
             pause: item("pause", "pause_capture", None)?,
@@ -67,6 +71,7 @@ impl TrayMenu {
     pub(crate) fn apply_language(&self, clipboard: &ClipboardState, language: &str) {
         self.pins.apply_language(language);
         let _ = self.show.set_text(localized_text(language, "open_ipaste"));
+        let _ = self.capture.set_text(localized_text(language, "start_capture"));
         let _ = self.settings.set_text(localized_text(language, "settings"));
         let _ = self.quit.set_text(localized_text(language, "quit_ipaste"));
         self.update_append_copy(language, clipboard.append_copy_enabled().unwrap_or(false));
@@ -76,6 +81,7 @@ impl TrayMenu {
     pub(crate) fn build(&self, app: &tauri::AppHandle, language: &str) -> tauri::Result<()> {
         let Self {
             show,
+            capture,
             append_copy,
             pins,
             pause,
@@ -87,6 +93,7 @@ impl TrayMenu {
             app,
             &[
                 show,
+                capture,
                 append_copy,
                 &pins.menu,
                 settings,
@@ -141,6 +148,14 @@ pub(crate) fn on_menu_event(app: &tauri::AppHandle, event: MenuEvent) {
     match event.id().as_ref() {
         "show" => {
             let _ = show_main_window(app, MainWindowActivation::Activate);
+        }
+        "capture" => {
+            let app = app.clone();
+            thread::spawn(move || {
+                // Allow the native tray/status-bar popup menu to dismiss before freezing screen pixels.
+                thread::sleep(std::time::Duration::from_millis(150));
+                crate::capture::launch(app);
+            });
         }
         "settings" => {
             let app = app.clone();

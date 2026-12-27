@@ -1,7 +1,7 @@
 use keyring::{credential::CredentialPersistence, Credential, Error};
 use std::sync::Mutex;
 
-const SERVICE: &str = "com.ipaste.desktop.cloud";
+const SERVICE: &str = "com.ipastex.desktop.cloud";
 const UNAVAILABLE: &str = "KEYRING_UNAVAILABLE";
 
 pub(super) fn save(account: &str, key: &str) -> Result<(), String> {

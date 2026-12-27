@@ -13,3 +13,11 @@ post-processing. PaddleOCR and rapidocr-core are licensed under Apache-2.0.
 
 Windows ONNX inference uses Microsoft ONNX Runtime, licensed under the MIT
 License. Its license and third-party notices are included with Windows builds.
+
+---
+iPasteX (Derivative Work Notice under Apache License 2.0, Section 4)
+Modified in 2026 by KYONGHB from https://github.com/iPaste-app/iPaste:
+- Rebranded application product name to iPasteX and bundle identifier to com.ipastex.desktop.
+- Configured macOS ActivationPolicy::Accessory and LSUIElement to hide the Dock icon.
+- Enabled cross-platform single-instance protection across Windows, macOS, and Linux.
+- Added direct screenshot/capture triggers to the macOS/Windows tray menu and main panel top bar.

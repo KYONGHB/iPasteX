@@ -43,6 +43,9 @@ use tauri_plugin_autostart::MacosLauncher;
 use window::{show_main_window, MainWindowActivation};
 
 fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    #[cfg(target_os = "macos")]
+    app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+
     app.handle()
         .plugin(tauri_plugin_updater::Builder::new().build())?;
 
@@ -79,9 +82,11 @@ pub fn run() {
         x11::xlib::XInitThreads();
     }
     let builder = tauri::Builder::default();
-    #[cfg(target_os = "linux")]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
-        let _ = show_main_window(app, MainWindowActivation::Activate);
+        let app = app.clone();
+        std::thread::spawn(move || {
+            let _ = show_main_window(&app, MainWindowActivation::Activate);
+        });
     }));
     builder
         .append_invoke_initialization_script(format!(

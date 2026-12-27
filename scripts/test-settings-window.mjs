@@ -33,7 +33,7 @@ const stubs = {
     globalThis.__settingsTest.locale = currentLocale;
   `,
   format: "export const formatShortcut = key => key; export const formatFileSize = bytes => bytes == null ? '' : bytes + ' B';",
-  star: "export const IPASTE_GITHUB_REPOSITORY_URL = 'https://github.com/iPaste-app/iPaste'; export const openGitHubRepository = async () => {}; export const openExternalUrl = async url => {globalThis.__settingsTest.openedUrls.push(url)};",
+  star: "export const IPASTE_GITHUB_REPOSITORY_URL = 'https://github.com/KYONGHB/iPasteX'; export const openGitHubRepository = async () => {}; export const openExternalUrl = async url => {globalThis.__settingsTest.openedUrls.push(url)};",
   updater: "import {ref} from 'vue'; export const useUpdater = () => new Proxy({}, {get: (_, key) => key.startsWith('open') || key.startsWith('dismiss') ? () => {} : ref(null)});",
   child: "export default {render: () => null};",
   opener: "export const openPath = async path => {globalThis.__settingsTest.openedPaths.push(path)}; export const openUrl = async url => {globalThis.__settingsTest.openedUrls.push(url)};",

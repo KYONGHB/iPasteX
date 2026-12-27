@@ -1,13 +1,13 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
 
-export const IPASTE_GITHUB_REPOSITORY_URL = "https://github.com/iPaste-app/iPaste";
+export const IPASTE_GITHUB_REPOSITORY_URL = "https://github.com/KYONGHB/iPasteX";
 export const IPASTE_GITHUB_RELEASES_URL = `${IPASTE_GITHUB_REPOSITORY_URL}/releases`;
 
 export function getGitHubReleaseUrl(version: string) {
-  const normalizedVersion = version.trim().replace(/^ipaste-v/i, "").replace(/^v/i, "");
+  const normalizedVersion = version.trim().replace(/^ipastex?-v/i, "").replace(/^v/i, "");
   if (!normalizedVersion) return IPASTE_GITHUB_RELEASES_URL;
 
-  const releaseTag = `iPaste-v${normalizedVersion}`;
+  const releaseTag = `iPasteX-v${normalizedVersion}`;
   return `${IPASTE_GITHUB_RELEASES_URL}/tag/${encodeURIComponent(releaseTag)}`;
 }
 

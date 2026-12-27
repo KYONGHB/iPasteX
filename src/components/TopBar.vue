@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ClipboardPlus, Download, Grid2X2, Search, Settings, X } from "lucide-vue-next";
+import { Camera, ClipboardPlus, Download, Grid2X2, Search, Settings, X } from "lucide-vue-next";
 import { useTemplateRef } from "vue";
 import { t } from "../i18n";
 import DownloadProgressBorder from "./DownloadProgressBorder.vue";
@@ -26,6 +26,7 @@ const emit = defineEmits<{
   toggleSettings: [];
   toggleAppCenter: [];
   toggleAppendCopy: [];
+  startCapture: [];
   openUpdate: [];
   close: [];
 }>();
@@ -75,7 +76,7 @@ function startMainWindowDrag() {
   <header class="top-bar">
     <div class="top-bar-drag-zone" @mousedown="startWindowDrag">
       <img class="top-bar-logo" :src="logoUrl" alt="" />
-      <span class="top-bar-brand">iPaste</span>
+      <span class="top-bar-brand">iPasteX</span>
     </div>
 
     <button
@@ -113,6 +114,17 @@ function startMainWindowDrag() {
           :progress="updateProgress ?? null"
           :label="updateLabel ?? t('update.button.downloading')"
         />
+      </button>
+
+      <button
+        type="button"
+        class="icon-button"
+        tabindex="-1"
+        :aria-label="t('apps.capture.name')"
+        :data-tooltip="t('apps.capture.name')"
+        @click.stop="emit('startCapture')"
+      >
+        <Camera class="size-4" />
       </button>
 
       <button

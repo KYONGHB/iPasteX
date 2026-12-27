@@ -244,6 +244,14 @@ fn restore(app: &tauri::AppHandle, state: &AppState) -> Result<bool, String> {
     if let Err(error) = state.tray.show.set_accelerator(menu_shortcut) {
         eprintln!("Failed to update shortcut menu: {error}");
     }
+    let capture_shortcut = &outcome.settings.capture_shortcut;
+    let capture_menu_shortcut = app
+        .global_shortcut()
+        .is_registered(capture_shortcut.as_str())
+        .then_some(capture_shortcut.as_str());
+    if let Err(error) = state.tray.capture.set_accelerator(capture_menu_shortcut) {
+        eprintln!("Failed to update capture shortcut menu: {error}");
+    }
     emit_settings_changed(app, &outcome.settings);
     for (_, error) in &outcome.errors {
         eprintln!("{error}");
@@ -356,6 +364,10 @@ pub(super) fn update(
     if matches!(target, ShortcutTarget::Panel) {
         if let Err(error) = state.tray.show.set_accelerator(accelerator(&shortcut)) {
             eprintln!("Failed to update shortcut menu: {error}");
+        }
+    } else if matches!(target, ShortcutTarget::Capture) {
+        if let Err(error) = state.tray.capture.set_accelerator(accelerator(&shortcut)) {
+            eprintln!("Failed to update capture shortcut menu: {error}");
         }
     }
     emit_settings_changed(app, &settings);
