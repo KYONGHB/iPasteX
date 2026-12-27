@@ -51,12 +51,16 @@ jobs:
         run: npm ci
 
       - name: Import macOS self-signed code signing certificate
-        if: startsWith(matrix.name, 'macOS') && env.MACOS_CERT_P12_BASE64 != ''
+        if: startsWith(matrix.name, 'macOS')
         env:
           MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
           MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
         shell: bash
         run: |
+          if [ -z "$MACOS_CERT_P12_BASE64" ]; then
+            echo "MACOS_CERT_P12_BASE64 is empty; skipping custom signing identity."
+            exit 0
+          fi
           KEYCHAIN_PATH="$RUNNER_TEMP/ipastex-signing.keychain-db"
           KEYCHAIN_PASS="$(openssl rand -hex 16)"
           CERT_PATH="$RUNNER_TEMP/ipastex.p12"
